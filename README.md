@@ -1,53 +1,53 @@
-# TensorArt Fast Generate by Rekty — Versi Resmi (Access Key OpenAPI)
+# TensorArt Fast Generate by Rekty — Official Version (Access Key OpenAPI)
 
-Alat CLI untuk generate massal di **Tensor.Art** memakai **Access Key resmi** (TensorArt OpenAPI). Tanpa browser, tanpa sesi login. Cukup Python 3 (tanpa `pip install`).
+CLI tool for mass generation on **Tensor.Art** using the **official Access Key** (TensorArt OpenAPI). No browser, no login session. Needs only Python 3 (no `pip install`).
 
-- Alur: `task/quote` (kredit + confirmation, 0 kredit) → `task` (dengan `confirmedQuote`) → poll `task/query` sampai `FINISH` → unduh gambar → catat di `out/tasks.json`.
-- Base URL: `https://openapi.tensor.art/openworks/v1` (otomatis dari prefix key; `ak_tensor_` TensorArt, `ak_tensorhub_` TensorHub, `ak_tusi_` Tusi). Header: `Echo-Access-Key`.
-- Kredit yang dipakai = kredit akun Tensor.Art kamu (sama dengan saldo di situs). Task yang dibuat muncul di tab **Tasks** situs Tensor.Art (`workspaceType: "SKILL"`).
+- Flow: `task/quote` (credits + confirmation, 0 credits) → `task` (with `confirmedQuote`) → poll `task/query` until `FINISH` → download images → record in `out/tasks.json`.
+- Base URL: `https://openapi.tensor.art/openworks/v1` (automatic from the key prefix; `ak_tensor_` TensorArt, `ak_tensorhub_` TensorHub, `ak_tusi_` Tusi). Header: `Echo-Access-Key`.
+- Credits used = your Tensor.Art account credits (the same balance as the website). Created tasks appear in the **Tasks** tab of the Tensor.Art website (`workspaceType: "SKILL"`).
 
-> Versi loop browser (paste prompt → klik Generate) adalah versi personal terpisah (repo private), tidak ada di repo ini.
+> The browser loop version (paste prompt → click Generate) is a separate personal version (private repo) and is not in this repo.
 
-Isi repo:
+Repo contents:
 
 ```
-generate.py                  script utama (Access Key OpenAPI)
-config.api.example.json      contoh setting model/LoRA (salin jadi config.api.json)
-.env.example                 contoh file access key (salin jadi .env)
-tests/test_mock.py           tes dengan server OpenAPI tiruan (tanpa key asli)
-README.md                    panduan ini
+generate.py                  main script (Access Key OpenAPI)
+config.api.example.json      example model/LoRA settings (copy to config.api.json)
+.env.example                 example access key file (copy to .env)
+tests/test_mock.py           tests against a mock OpenAPI server (no real key)
+README.md                    this guide
 ```
 
 ---
 
-## Langkah 1 — Ambil Access Key
+## Step 1 — Get an Access Key
 
-1. Buka **https://tensor.art/settings/access-key** (login dulu).
-2. Buat / copy **Access Key** di halaman itu. Key TensorArt diawali `ak_tensor_`.
-3. Salin file contoh lalu isi key-nya:
+1. Open **https://tensor.art/settings/access-key** (log in first).
+2. Create / copy an **Access Key** on that page. TensorArt keys start with `ak_tensor_`.
+3. Copy the example file and fill in your key:
    ```bash
    cp .env.example .env
    ```
-   Buka `.env`, isi:
+   Open `.env` and set:
    ```
    TENSORART_ACCESS_KEY=ak_tensor_...
    ```
-   Alternatif: simpan key di file `~/.tensor_access_key` (satu baris key saja). `.env` sudah ada di `.gitignore`; jangan dibagikan atau di-commit.
+   Alternative: save the key in `~/.tensor_access_key` (one line with only the key). `.env` is already in `.gitignore`; do not share or commit it.
 
-## Langkah 2 — Ambil model ID (checkpoint dan LoRA)
+## Step 2 — Get model IDs (checkpoint and LoRA)
 
-1. Buka halaman model checkpoint di `https://tensor.art/models/...` (login dulu).
-2. Angka di address bar = **checkpointModelId**. Contoh: `https://tensor.art/models/1027906253260603805` → `1027906253260603805` (KREA ANGEL / by Rekty V2).
-3. LoRA juga berupa model: buka halaman LoRA-nya, angka di alamat = **modelId LoRA**.
-4. Salin config contoh, lalu isi:
+1. Open a checkpoint model page at `https://tensor.art/models/...` (log in first).
+2. The number in the address bar is the **checkpointModelId**. Example: `https://tensor.art/models/1027906253260603805` → `1027906253260603805` (KREA ANGEL / by Rekty V2).
+3. A LoRA is also a model: open its page, and the number in the address is the **LoRA modelId**.
+4. Copy the example config and fill it in:
    ```bash
    cp config.api.example.json config.api.json
    ```
-   Isi `config.api.json`:
+   Content of `config.api.json`:
    ```json
    {
      "tool": "community_text2image",
-     "checkpointModelId": "<model ID checkpoint>",
+     "checkpointModelId": "<checkpoint model ID>",
      "checkpointModelFileId": "",
      "variants": 1,
      "useQuote": true,
@@ -60,16 +60,16 @@ README.md                    panduan ini
        "scheduler": "beta",
        "negativePrompt": "",
        "seed": -1,
-       "loras": [ { "modelId": "<model ID LoRA>", "weight": 0.6 } ]
+       "loras": [ { "modelId": "<LoRA model ID>", "weight": 0.6 } ]
      }
    }
    ```
-   - `tool`: `community_text2image` = text-to-image pakai checkpoint komunitas + LoRA (quote wajib; script mengurus quote + `confirmedQuote` otomatis).
-   - `variants`: jumlah task (gambar) per prompt, 1–4. Contoh: `variants: 4` ≈ 4 gambar per prompt (biaya ≈ 4 × 0.98 = 3.92 kredit untuk setting contoh).
-   - `width`/`height`: 64–4096, kelipatan 8. `steps`: 1–60. `cfgScale`: 1–30. `loras`: maks 6, `weight` -2..2; kosongkan `[]` kalau tanpa LoRA.
-   - `sampler`/`scheduler`: contoh `euler`/`beta` (sudah dicek lewat quote untuk KREA_2). Nama yang valid mengikuti keluarga model dan divalidasi server saat quote; kalau salah, pesan error quote akan muncul.
+   - `tool`: `community_text2image` = text-to-image with community checkpoints + LoRA (quote required; the script handles quote + `confirmedQuote` automatically).
+   - `variants`: number of tasks (images) per prompt, 1–4. Example: `variants: 4` ≈ 4 images per prompt (cost ≈ 4 × 0.98 = 3.92 credits for the example settings).
+   - `width`/`height`: 64–4096, multiple of 8. `steps`: 1–60. `cfgScale`: 1–30. `loras`: max 6, `weight` -2..2; use `[]` for no LoRA.
+   - `sampler`/`scheduler`: example `euler`/`beta` (verified via quote for KREA_2). Valid names depend on the model family and are validated by the server at quote time; a wrong value returns a quote error.
 
-Lihat tool lain, detail input satu tool, dan saldo:
+List other tools, one tool's input details, and the balance:
 
 ```bash
 python generate.py --check
@@ -77,58 +77,58 @@ python generate.py --tools
 python generate.py --tool-info community_text2image
 ```
 
-## Langkah 3 — Cek, quote, lalu jalankan
+## Step 3 — Check, quote, then run
 
 ```bash
-python generate.py --check                          # saldo + cek tool di config (read-only, 0 kredit)
-python generate.py --dry-run --limit 2              # lihat payload JSON contoh (tanpa key, tanpa request; tanpa file prompt pakai 1 prompt contoh)
-python generate.py --file prompts.txt --estimate --limit 1   # quote kredit per task + detail model (0 kredit)
+python generate.py --check                          # balance + check tool in config (read-only, 0 credits)
+python generate.py --dry-run --limit 2              # show example JSON payload (no key, no request; uses 1 sample prompt if no prompt file)
+python generate.py --file prompts.txt --estimate --limit 1   # quote credits per task + model details (0 credits)
 python generate.py --file prompts.txt --from 515 --to 614 --concurrency 2 --max-credits 50
 ```
 
-Opsi run:
+Run options:
 
-| Opsi | Arti |
+| Option | Meaning |
 |---|---|
-| `--file FILE` | file prompt `.txt`, satu prompt per baris (`NNN. teks` atau polos). Wajib diisi kalau `prompts_glamour_1000.txt` tidak ada di folder (default mengarah ke file itu); `--check`, `--tools`, `--tool-info`, dan `--dry-run` tetap jalan tanpa file prompt |
-| `--from N` / `--to N` (alias `--start` / `--end`) | batasi nomor prompt |
-| `--limit N` | batasi jumlah prompt |
-| `--concurrency N` | task aktif sekaligus 1–5 (default 2) |
-| `--poll DETIK` | jeda cek status task (default 3) |
-| `--timeout DETIK` | batas tunggu per task (default 900) |
-| `--max-credits N` | batas total kredit dari quote; 0 = tanpa batas. Kalau tercapai, sisa prompt tidak dikirim |
-| `--out FOLDER` | folder hasil (default `out/`) |
-| `--no-resume` | abaikan `out/tasks.json`, kirim ulang semua |
-| `--key`, `--base`, `--config` | timpa access key / base URL / file config |
+| `--file FILE` | prompt `.txt` file, one prompt per line (`NNN. text` or plain). Required when `prompts_glamour_1000.txt` is not in the folder (the default points to that file); `--check`, `--tools`, `--tool-info`, and `--dry-run` still work without a prompt file |
+| `--from N` / `--to N` (aliases `--start` / `--end`) | limit prompt numbers |
+| `--limit N` | limit the number of prompts |
+| `--concurrency N` | active tasks at once, 1–5 (default 2) |
+| `--poll SECONDS` | task status poll interval (default 3) |
+| `--timeout SECONDS` | wait limit per task (default 900) |
+| `--max-credits N` | total credit cap from the quote; 0 = no cap. When reached, remaining prompts are not sent |
+| `--out FOLDER` | output folder (default `out/`) |
+| `--no-resume` | ignore `out/tasks.json`, send all prompts again |
+| `--key`, `--base`, `--config` | override access key / base URL / config file |
 
-Alur per prompt: `task/quote` → `task` → poll `task/query` → unduh `outputs[].value` ke folder `out/`. Hasil: `out/prompt_0001_1.jpg` (atau `prompt_0001_v1_1.jpg` kalau `variants` > 1) dan peta tugas `out/tasks.json` (taskId, status, quoteCredits, files). Kalau berhenti di tengah, jalankan perintah sama: prompt SUCCESS dilewati otomatis.
+Flow per prompt: `task/quote` → `task` → poll `task/query` → download `outputs[].value` into `out/`. Output: `out/prompt_0001_1.jpg` (or `prompt_0001_v1_1.jpg` when `variants` > 1) and the task map `out/tasks.json` (taskId, status, quoteCredits, files). If a run stops midway, run the same command again: SUCCESS prompts are skipped automatically.
 
-Catatan:
+Notes:
 
-- Task `EXCEPTION` diulang sekali otomatis; kalau tetap gagal ditandai FAILED (nomornya dilaporkan di ringkasan akhir).
-- URL gambar dari task bersifat sementara, jadi script langsung mengunduhnya.
-- Retry otomatis dengan jeda kalau kena 429/5xx; kredit tidak cukup (HTTP 402) menghentikan pengiriman.
-- Saldo yang terbaca = kredit akun Tensor.Art yang sama dengan situs.
-- Endpoint situs (tidak dipakai script, hanya info verifikasi): daftar task halaman Tasks memakai `POST https://api.tensor.art/works/v1/works/tasks/query` dengan body `{size, cursor, workspaceTypes, mediaTypes, returnAllTask:true, isSortAsc:false, startedAt:"0", endedAt:"0"}`; task per ID: `POST /works/v1/works/mget_task` body `{"ids":["<taskId>"]}`. Query lama `{page, pageSize}` tidak menampilkan task SKILL.
+- `EXCEPTION` tasks are retried once automatically; if they still fail they are marked FAILED (their numbers are reported in the final summary).
+- Image URLs from a task are temporary, so the script downloads them right away.
+- Automatic retry with backoff on 429/5xx; insufficient credits (HTTP 402) stops sending.
+- The balance shown = the same Tensor.Art account credits as the website.
+- Website endpoints (not used by the script, verification info only): the Tasks page list uses `POST https://api.tensor.art/works/v1/works/tasks/query` with body `{size, cursor, workspaceTypes, mediaTypes, returnAllTask:true, isSortAsc:false, startedAt:"0", endedAt:"0"}`; task by ID: `POST /works/v1/works/mget_task` with body `{"ids":["<taskId>"]}`. The old query `{page, pageSize}` does not show SKILL tasks.
 
-### Task muncul di tab Tasks situs
+### Tasks appear in the website Tasks tab
 
-Task yang dibuat `generate.py` **muncul di tab Tasks halaman Tensor.Art** (panel Workspace → tab `Tasks`), berdampingan dengan task dari browser:
+Tasks created by `generate.py` **appear in the Tasks tab of the Tensor.Art website** (Workspace panel → `Tasks` tab), next to browser tasks:
 
-- Task dari access key tercatat dengan `workspaceType: "SKILL"`; task dari browser `workspaceType: "SDWEBUI"`. Keduanya di daftar task akun yang sama.
-- Tidak perlu langkah tambahan dari `generate.py`. Kalau task belum terlihat setelah run, buka tab **Tasks** lalu klik **Reload** (daftar situs di-cache beberapa menit). Kalau tetap tidak muncul, cek `taskId` di `out/tasks.json` lalu cari lewat `mget_task`.
+- Access-key tasks are stored with `workspaceType: "SKILL"`; browser tasks with `workspaceType: "SDWEBUI"`. Both are in the same account task list.
+- No extra step is needed from `generate.py`. If a task is not visible after a run, open the **Tasks** tab and click **Reload** (the website list is cached for a few minutes). If it still does not appear, check the `taskId` in `out/tasks.json` and look it up with `mget_task`.
 
-## Tes tanpa key
+## Tests without a key
 
 ```bash
 python tests/test_mock.py
 ```
 
-Server OpenAPI tiruan di localhost menguji: dry-run tanpa key, tanpa key ditolak, `--check`, `--tools`, `--tool-info`, `--estimate`, run penuh (quote → task → poll → unduh), resume, `--max-credits`, key salah. Semua lulus.
+A mock OpenAPI server on localhost tests: dry-run without key, missing key rejected, `--check`, `--tools`, `--tool-info`, `--estimate`, full run (quote → task → poll → download), resume, `--max-credits`, wrong key. All pass.
 
-Status uji dengan access key asli:
+Test status with a real access key:
 
-- `--check` → saldo terbaca, tool `community_text2image` ada (est. 1.00).
-- `--tools` → 36 tool tampil. `--tool-info community_text2image` → schema input lengkap.
-- `--estimate` dengan checkpoint KREA ANGEL / by Rekty V2, 832×1536, 10 steps, cfg 1, euler/beta → `0.98 kredit per task`, `baseModelFamily KREA_2`, `defaultsSource explicit`.
-- Run asli 1 prompt (#517, checkpoint KREA ANGEL V2 + LoRA KREA BEUTY / Hyper detail 0.3) → task `1083541604976881624` FINISH, gambar `prompt_0517_1.png` (832×1536 PNG) terunduh, kredit turun 0.98, dan task tampil di tab Tasks situs.
+- `--check` → balance read, tool `community_text2image` present (est. 1.00).
+- `--tools` → 36 tools listed. `--tool-info community_text2image` → full input schema.
+- `--estimate` with checkpoint KREA ANGEL / by Rekty V2, 832×1536, 10 steps, cfg 1, euler/beta → `0.98 credits per task`, `baseModelFamily KREA_2`, `defaultsSource explicit`.
+- Real run of 1 prompt (#517, checkpoint KREA ANGEL V2 + LoRA KREA BEUTY / Hyper detail 0.3) → task `1083541604976881624` FINISH, image `prompt_0517_1.png` (832×1536 PNG) downloaded, credits dropped by 0.98, and the task appears in the website Tasks tab.

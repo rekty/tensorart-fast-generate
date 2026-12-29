@@ -1,6 +1,6 @@
 {
   "tool": "community_text2image",
-  "checkpointModelId": "ISI_CHECKPOINT_MODEL_ID",
+  "checkpointModelId": "FILL_CHECKPOINT_MODEL_ID",
   "checkpointModelFileId": "",
   "variants": 1,
   "useQuote": true,
@@ -15,7 +15,7 @@
     "seed": -1,
     "loras": [
       {
-        "modelId": "ISI_LORA_MODEL_ID",
+        "modelId": "FILL_LORA_MODEL_ID",
         "weight": 0.6
       }
     ]
