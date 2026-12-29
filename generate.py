@@ -18,8 +18,8 @@ Contoh:
   python generate.py --check
   python generate.py --tools
   python generate.py --dry-run --limit 2
-  python generate.py --estimate --limit 1
-  python generate.py --file prompts_glamour_1000.txt --from 515 --to 614 --concurrency 2
+  python generate.py --file prompts.txt --estimate --limit 1
+  python generate.py --file prompts.txt --from 515 --to 614 --concurrency 2
 
 Hanya butuh Python 3 (tanpa pip install). Tidak memakai sesi browser.
 """
@@ -662,7 +662,7 @@ def main(argv=None) -> int:
         description="TensorArt Fast Generate by Rekty - Access Key OpenAPI version",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    ap.add_argument("--file", default=str(ROOT / "prompts_glamour_1000.txt"), help="file prompt .txt")
+    ap.add_argument("--file", default=str(ROOT / "prompts_glamour_1000.txt"), help="file prompt .txt (satu prompt per baris); wajib untuk --estimate/run kalau prompts_glamour_1000.txt tidak ada")
     ap.add_argument("--config", default=str(default_cfg), help="file config JSON")
     ap.add_argument("--key", default=None, help="Access Key (default: env TENSORART_ACCESS_KEY / .env / ~/.tensor_access_key)")
     ap.add_argument("--base", default=None, help="override base URL OpenAPI (default: ikut prefix key)")
@@ -688,10 +688,18 @@ def main(argv=None) -> int:
     prompt_path = Path(args.file)
     if not prompt_path.is_absolute():
         prompt_path = (Path.cwd() / prompt_path) if (Path.cwd() / prompt_path).exists() else (ROOT / prompt_path)
-    if not prompt_path.exists():
+    info_only = args.check or args.tools or args.tool_info
+    if not prompt_path.exists() and not info_only and not args.dry_run:
         print(f"[x] File prompt tidak ditemukan: {args.file}")
+        print("    Buat file prompt .txt (satu prompt per baris) lalu jalankan dengan --file FILE.")
         return 1
-    prompts = select_prompts(parse_prompts(prompt_path.read_text(encoding="utf-8", errors="replace")), args)
+    if prompt_path.exists():
+        prompts = select_prompts(parse_prompts(prompt_path.read_text(encoding="utf-8", errors="replace")), args)
+    elif args.dry_run:
+        prompts = [{"num": 1, "text": "contoh prompt (isi --file untuk memakai prompt asli)"}]
+        print(f"[i] File prompt {args.file} tidak ada; --dry-run memakai 1 prompt contoh.")
+    else:
+        prompts = []
     errs = validate_config(cfg)
     work = expand_work(prompts, cfg) if not errs else []
 

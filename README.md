@@ -80,9 +80,9 @@ python generate.py --tool-info community_text2image
 ## Langkah 3 — Cek, quote, lalu jalankan
 
 ```bash
-python generate.py --check                # saldo + cek tool di config (read-only, 0 kredit)
-python generate.py --dry-run --limit 2    # lihat payload JSON yang akan dikirim (tanpa key, tanpa request)
-python generate.py --estimate --limit 1   # quote kredit per task + detail model (0 kredit)
+python generate.py --check                          # saldo + cek tool di config (read-only, 0 kredit)
+python generate.py --dry-run --limit 2              # lihat payload JSON contoh (tanpa key, tanpa request; tanpa file prompt pakai 1 prompt contoh)
+python generate.py --file prompts.txt --estimate --limit 1   # quote kredit per task + detail model (0 kredit)
 python generate.py --file prompts.txt --from 515 --to 614 --concurrency 2 --max-credits 50
 ```
 
@@ -90,7 +90,7 @@ Opsi run:
 
 | Opsi | Arti |
 |---|---|
-| `--file FILE` | file prompt `.txt`, satu prompt per baris (`NNN. teks` atau polos). Default: `prompts_glamour_1000.txt` (tidak ada di repo ini; pakai file promptmu) |
+| `--file FILE` | file prompt `.txt`, satu prompt per baris (`NNN. teks` atau polos). Wajib diisi kalau `prompts_glamour_1000.txt` tidak ada di folder (default mengarah ke file itu); `--check`, `--tools`, `--tool-info`, dan `--dry-run` tetap jalan tanpa file prompt |
 | `--from N` / `--to N` (alias `--start` / `--end`) | batasi nomor prompt |
 | `--limit N` | batasi jumlah prompt |
 | `--concurrency N` | task aktif sekaligus 1–5 (default 2) |
