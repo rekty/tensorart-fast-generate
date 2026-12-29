@@ -1,0 +1,23 @@
+{
+  "tool": "community_text2image",
+  "checkpointModelId": "ISI_CHECKPOINT_MODEL_ID",
+  "checkpointModelFileId": "",
+  "variants": 1,
+  "useQuote": true,
+  "options": {
+    "width": 832,
+    "height": 1536,
+    "steps": 10,
+    "cfgScale": 1,
+    "sampler": "euler",
+    "scheduler": "beta",
+    "negativePrompt": "",
+    "seed": -1,
+    "loras": [
+      {
+        "modelId": "ISI_LORA_MODEL_ID",
+        "weight": 0.6
+      }
+    ]
+  }
+}

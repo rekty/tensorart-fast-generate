@@ -1,0 +1,6 @@
+.env
+out/
+config.api.json
+api_tasks.json
+__pycache__/
+*.pyc
