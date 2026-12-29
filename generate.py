@@ -696,7 +696,7 @@ def main(argv=None) -> int:
     if prompt_path.exists():
         prompts = select_prompts(parse_prompts(prompt_path.read_text(encoding="utf-8", errors="replace")), args)
     elif args.dry_run:
-        prompts = [{"num": 1, "text": "contoh prompt (isi --file untuk memakai prompt asli)"}]
+        prompts = [{"n": 1, "text": "contoh prompt (isi --file untuk memakai prompt asli)"}]
         print(f"[i] File prompt {args.file} tidak ada; --dry-run memakai 1 prompt contoh.")
     else:
         prompts = []
